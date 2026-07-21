@@ -1,5 +1,12 @@
 # roast-my-repo 🔥
 
+### ▶ Live demo: **[roast-my-repo.kareemghazal.com](https://roast-my-repo.kareemghazal.com)**
+
+Type any public repo (`owner/repo`) and get the grade, the roast, and 3 real improvements.
+(First run ~10–20s.)
+
+![roast-my-repo: a letter grade, a witty roast, honest strengths, and three real improvements for a GitHub repo](docs/images/screenshot.png)
+
 Give it a public GitHub repo (`owner/repo`); it fetches the repo's **real facts + README** and hands
 back a witty roast, honest strengths, a letter grade, and — the part that's actually useful — **3
 specific, actionable improvements.**
