@@ -38,6 +38,8 @@ python evals/run_evals.py --no-judge
 - **Grounding** — references the actual repo (not generic boilerplate).
 - **Judge** — opus confirms it's fair, grounded, and the improvements are actionable.
 
+**Latest run (claude-sonnet-4-6, opus fairness judge):** all gates pass — three repos graded (A-, B+, D), each with a letter grade, 3 grounded and actionable improvements, and at least one genuine strength.
+
 ## Tests
 
 ```bash
@@ -47,7 +49,24 @@ pytest -q   # offline: repo-ref parsing, the facts summary, and the roast path (
 ## Web
 
 `web/` — a Next.js UI: type a repo, get the grade, the roast, the strengths, and the real
-improvements. See [DEPLOY.md](./DEPLOY.md).
+improvements.
+
+Run it locally in two terminals:
+
+```bash
+# terminal 1 — the API
+pip install -e .
+cp .env.example .env                  # add ANTHROPIC_API_KEY
+python -m uvicorn roast_my_repo.api:app --port 8000
+
+# terminal 2 — the UI
+cd web
+npm install
+echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local
+npm run dev                           # open http://localhost:3000
+```
+
+See [DEPLOY.md](./DEPLOY.md).
 
 ## License
 
