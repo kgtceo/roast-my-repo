@@ -7,6 +7,10 @@ Type any public repo (`owner/repo`) and get the grade, the roast, and 3 real imp
 
 ![roast-my-repo: a letter grade, a witty roast, honest strengths, and three real improvements for a GitHub repo](docs/images/screenshot.png)
 
+**How it works** — input → pipeline → output, with the eval harness that measures it:
+
+![roast-my-repo — architecture and eval harness](docs/images/architecture.png)
+
 Give it a public GitHub repo (`owner/repo`); it fetches the repo's **real facts + README** and hands
 back a witty roast, honest strengths, a letter grade, and — the part that's actually useful — **3
 specific, actionable improvements.**
