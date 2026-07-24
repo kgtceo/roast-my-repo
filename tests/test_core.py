@@ -26,6 +26,26 @@ def test_facts_summary_includes_readme_state():
     assert "MISSING" in f2.summary()
 
 
+def test_short_readme_is_shown_in_full_without_a_truncation_marker():
+    # a normal-sized README must never look truncated (that caused false "cuts off mid-sentence" roasts)
+    f = RepoFacts(owner="a", repo="b", readme="# Tool\n\nRun `npm run dev` — open http://localhost:3000\n")
+    s = f.summary()
+    assert "localhost:3000" in s  # the full line survives, not "localhost:30"
+    assert "truncated" not in s.lower()
+    assert "shown in full" in s
+
+
+def test_huge_readme_is_truncated_on_a_line_boundary_with_a_clear_marker():
+    huge = "".join(f"line {i} with some words\n" for i in range(4000))  # well over the limit
+    s = RepoFacts(owner="a", repo="b", readme=huge).summary()
+    assert "truncated here for length" in s          # the model is told the cut is an artifact
+    assert "artifact of this tool, NOT a defect" in s
+    # the visible text ends on a whole line, not mid-word
+    body = s.split("--- README ---\n", 1)[1]
+    before_marker = body.split("[… README truncated", 1)[0].rstrip()
+    assert before_marker.endswith("words")
+
+
 def test_roast_path_maps_fields():
     facts = RepoFacts(owner="kgtceo", repo="arch-review", readme="# arch-review\nA reviewer.")
     roast = Roast(

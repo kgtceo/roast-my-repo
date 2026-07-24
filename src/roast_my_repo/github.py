@@ -12,6 +12,30 @@ from dataclasses import dataclass, field
 
 _REF = re.compile(r"(?:https?://github\.com/)?([\w.-]+)/([\w.-]+?)(?:\.git|/|$)")
 
+# READMEs are handed to the model in full up to this size; well above a typical thorough README so
+# we almost never truncate. If we must, we cut on a line boundary and say so — otherwise the model
+# sees the text stop mid-line and wrongly reports the cut-off as a defect in the repo.
+_README_LIMIT = 24000
+
+
+def _readme_block(readme: str) -> tuple[str, str]:
+    """Return (note, text-to-send). Truncates only if huge, on a clean line boundary, with a marker."""
+    readme = readme.strip()
+    if not readme:
+        return "MISSING", "(no README found)"
+    if len(readme) <= _README_LIMIT:
+        return f"{len(readme)} chars (shown in full)", readme
+    cut = readme.rfind("\n", 0, _README_LIMIT)
+    if cut < _README_LIMIT // 2:  # no nearby newline — fall back to a hard cut
+        cut = _README_LIMIT
+    marked = (
+        readme[:cut].rstrip()
+        + "\n\n[… README truncated here for length. This cut-off is an artifact of this tool, NOT a "
+        "defect in the repo — do not comment on the truncation or on anything appearing incomplete "
+        "at this boundary.]"
+    )
+    return f"{len(readme)} chars (truncated to {cut} for length)", marked
+
 
 def parse_repo_ref(ref: str) -> tuple[str, str]:
     """Accept 'owner/repo' or a full repo URL → (owner, repo)."""
@@ -37,15 +61,14 @@ class RepoFacts:
 
     def summary(self) -> str:
         topics = ", ".join(self.topics) or "none"
-        readme = self.readme.strip()
-        readme_note = f"{len(readme)} chars" if readme else "MISSING"
+        readme_note, readme_block = _readme_block(self.readme)
         return (
             f"{self.owner}/{self.repo}\n"
             f"description: {self.description or '(none)'}\n"
             f"primary language: {self.language or 'unknown'} · stars: {self.stars} · forks: {self.forks} · "
             f"open issues: {self.open_issues}\n"
             f"topics: {topics} · license: {self.license or 'none'} · last push: {self.pushed_at or 'unknown'}\n"
-            f"README: {readme_note}\n\n--- README ---\n{readme[:6000] if readme else '(no README found)'}"
+            f"README: {readme_note}\n\n--- README ---\n{readme_block}"
         )
 
 
